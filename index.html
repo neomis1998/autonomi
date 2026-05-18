@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>אוטונומי — אוטומציה לעסקים קטנים</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-cream':        '#F5F0E8',
+            'brand-sand':         '#D4C5A9',
+            'brand-espresso':     '#2C1810',
+            'brand-burgundy':     '#8B3A52',
+            'brand-burgundy-dark':'#6B2A3E',
+          },
+          fontFamily: {
+            heading: ['Assistant', 'sans-serif'],
+            body:    ['Heebo',     'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #F5F0E8;
+      color: #2C1810;
+      font-family: 'Heebo', sans-serif;
+      direction: rtl;
+    }
+    h1, h2, h3, h4, nav, button, .font-heading {
+      font-family: 'Assistant', sans-serif;
+    }
+
+    /* Scrollbar subtle */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F5F0E8; }
+    ::-webkit-scrollbar-thumb { background: #D4C5A9; border-radius: 3px; }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-8px); }
+    }
+    .animate-fade-up      { animation: fadeUp 0.7s ease both; }
+    .animate-fade-up-d1   { animation: fadeUp 0.7s 0.15s ease both; }
+    .animate-fade-up-d2   { animation: fadeUp 0.7s 0.30s ease both; }
+    .animate-fade-up-d3   { animation: fadeUp 0.7s 0.45s ease both; }
+    .animate-float        { animation: float 4s ease-in-out infinite; }
+
+    /* Noise texture overlay for premium feel */
+    .noise::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      border-radius: inherit;
+    }
+
+    /* Gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* Card hover */
+    .feature-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(44, 24, 16, 0.12);
+    }
+
+    /* Nav backdrop */
+    .nav-blur {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background-color: rgba(245, 240, 232, 0.85);
+    }
+
+    /* CTA Button */
+    .btn-primary {
+      background-color: #8B3A52;
+      color: #F5F0E8;
+      font-family: 'Assistant', sans-serif;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      background-color: #6B2A3E;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(139, 58, 82, 0.35);
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Divider line */
+    .divider {
+      border: none;
+      border-top: 1px solid #D4C5A9;
+    }
+
+    /* Highlight underline */
+    .highlight {
+      position: relative;
+      display: inline-block;
+    }
+    .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: #8B3A52;
+      border-radius: 2px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+
+<body class="antialiased overflow-x-hidden">
+
+  <!-- ═══════════════════════════════════════
+       NAVIGATION
+  ═══════════════════════════════════════ -->
+  <header class="fixed top-0 right-0 left-0 z-50 nav-blur border-b border-brand-sand/60">
+    <nav class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-2 group">
+        <span class="text-2xl font-heading font-700 text-brand-espresso tracking-tight leading-none">
+          אוטונומי
+        </span>
+        <span class="text-xs font-body text-brand-burgundy bg-brand-burgundy/10 px-2 py-0.5 rounded-full">
+          autonomi
+        </span>
+      </a>
+
+      <!-- Nav Links -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-heading font-600 text-brand-espresso/70">
+        <li><a href="#about"    class="hover:text-brand-burgundy transition-colors">עלינו</a></li>
+        <li><a href="#features" class="hover:text-brand-burgundy transition-colors">מה אנחנו עושים</a></li>
+        <li><a href="#contact"  class="hover:text-brand-burgundy transition-colors">צור קשר</a></li>
+      </ul>
+
+      <!-- CTA -->
+      <a href="https://wa.me/972500000000?text=היי+נועם%2C+אני+מעוניין+לשמוע+עוד+על+אוטונומי"
+         target="_blank" rel="noopener"
+         class="btn-primary text-sm px-5 py-2.5 rounded-xl shadow-sm">
+        דברו איתי בוואטסאפ
+      </a>
+    </nav>
+  </header>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO SECTION
+  ═══════════════════════════════════════ -->
+  <section class="relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+
+    <!-- Background orbs -->
+    <div class="orb w-96 h-96 bg-brand-burgundy top-10 left-[-6rem]"></div>
+    <div class="orb w-80 h-80 bg-brand-sand bottom-10 right-[-4rem]"></div>
+
+    <div class="max-w-5xl mx-auto px-6 w-full">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+
+        <!-- Text -->
+        <div>
+          <!-- Badge -->
+          <div class="animate-fade-up inline-flex items-center gap-2 bg-brand-sand/60 border border-brand-sand rounded-full px-4 py-1.5 mb-8">
+            <span class="w-2 h-2 rounded-full bg-brand-burgundy inline-block"></span>
+            <span class="text-xs font-body text-brand-espresso/70">מופעל על ידי Claude AI</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="animate-fade-up-d1 text-4xl md:text-5xl lg:text-[3.4rem] font-heading font-700 text-brand-espresso leading-tight mb-6">
+            הפסיקו לעשות ידנית<br/>
+            <span class="highlight">מה שיכול לעבוד לבד.</span>
+          </h1>
+
+          <!-- Sub-headline -->
+          <p class="animate-fade-up-d2 text-lg font-body text-brand-espresso/75 leading-relaxed mb-10 max-w-md">
+            אני נעמי, ואני בונה מערכות אוטומציה שמחזירות לבעלי עסקים את מה שהכי חסר להם — <strong class="font-500 text-brand-espresso">זמן</strong>.<br/>
+            בלי קוד. בלי בלאגן. בלי טעויות אנושיות.
+          </p>
+
+          <!-- CTA Group -->
+          <div class="animate-fade-up-d3 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <a href="https://wa.me/972500000000?text=היי+נועם%2C+אני+מעוניין+לשמוע+עוד+על+אוטונומי"
+               target="_blank" rel="noopener"
+               class="btn-primary text-base px-7 py-3.5 rounded-xl shadow-md inline-flex items-center gap-2.5">
+              <!-- WhatsApp icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+              </svg>
+              קבעו שיחת היכרות בחינם
+            </a>
+            <p class="text-xs font-body text-brand-espresso/50">
+              ✓ ללא עלות &nbsp;·&nbsp; ✓ 20 דקות בלבד &nbsp;·&nbsp; ✓ יוצאים עם תוכנית ברורה
+            </p>
+          </div>
+        </div>
+
+        <!-- Visual Card -->
+        <div class="hidden md:flex justify-center">
+          <div class="animate-float relative w-72 bg-brand-sand/30 border border-brand-sand rounded-2xl p-6 shadow-lg noise overflow-hidden">
+            <div class="flex items-center gap-2 mb-5">
+              <span class="w-3 h-3 rounded-full bg-red-300"></span>
+              <span class="w-3 h-3 rounded-full bg-yellow-300"></span>
+              <span class="w-3 h-3 rounded-full bg-green-300"></span>
+              <span class="text-xs font-body text-brand-espresso/40 mr-auto">automation.run</span>
+            </div>
+            <!-- Mock terminal lines -->
+            <div class="space-y-3 font-mono text-sm">
+              <div class="flex items-start gap-2">
+                <span class="text-brand-burgundy shrink-0">✓</span>
+                <span class="text-brand-espresso/80">סנכרון לידים מ-CRM</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-brand-burgundy shrink-0">✓</span>
+                <span class="text-brand-espresso/80">שליחת הצעת מחיר אוטומטית</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-brand-burgundy shrink-0">✓</span>
+                <span class="text-brand-espresso/80">עדכון Google Sheets</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="text-brand-burgundy shrink-0">✓</span>
+                <span class="text-brand-espresso/80">התראה בוואטסאפ לצוות</span>
+              </div>
+              <div class="h-px bg-brand-sand my-1"></div>
+              <div class="flex items-center gap-2 text-brand-espresso/50">
+                <span class="animate-pulse">▋</span>
+                <span class="text-xs">הכל קרה תוך 3.2 שניות</span>
+              </div>
+            </div>
+            <!-- Badge -->
+            <div class="absolute top-4 left-4 bg-brand-burgundy/10 text-brand-burgundy text-xs font-heading font-600 px-2.5 py-1 rounded-full">
+              חי עכשיו
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       ABOUT SECTION
+  ═══════════════════════════════════════ -->
+  <section id="about" class="py-24 relative overflow-hidden">
+    <div class="absolute inset-0 bg-brand-espresso"></div>
+    <!-- Subtle pattern -->
+    <div class="absolute inset-0 opacity-5"
+         style="background-image: radial-gradient(circle, #F5F0E8 1px, transparent 1px); background-size: 28px 28px;">
+    </div>
+
+    <div class="relative max-w-5xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+
+        <!-- Avatar placeholder -->
+        <div class="flex justify-center md:justify-start">
+          <div class="relative">
+            <div class="w-52 h-52 rounded-full bg-brand-sand/20 border-2 border-brand-burgundy/40 flex items-center justify-center shadow-2xl">
+              <span class="text-6xl">👩‍💻</span>
+            </div>
+            <!-- Floating badge -->
+            <div class="absolute -bottom-3 -left-3 bg-brand-burgundy text-brand-cream text-sm font-heading font-600 px-4 py-2 rounded-xl shadow-lg">
+              Claude Code Expert
+            </div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div>
+          <p class="text-brand-burgundy text-sm font-heading font-600 mb-3 tracking-widest uppercase">
+            הסיפור שלי
+          </p>
+          <h2 class="text-3xl md:text-4xl font-heading font-700 text-brand-cream leading-snug mb-6">
+            זה התחיל מתסכול<br/>אמיתי.
+          </h2>
+          <p class="font-body text-brand-sand leading-relaxed mb-5">
+            ראיתי מקרוב איך עסקים קטנים מבזבזים שעות על משימות חוזרות, טועים בגלל עייפות, ומרגישים שהאוטומציה היא משהו ל"חברות הגדולות".
+          </p>
+          <p class="font-body text-brand-sand leading-relaxed mb-8">
+            שאלתי את עצמי שאלה פשוטה: <em class="text-brand-cream not-italic font-500">"מה אם גם עסק של עשרה אנשים יכול לעבוד כמו חברת Fortune 500?"</em>
+          </p>
+          <p class="font-body text-brand-sand leading-relaxed">
+            בעזרת Claude Code ו-AI מתקדם, אני בונה מערכות אוטומציה מורכבות במהירות שלא הייתה אפשרית לפני שנה — ועוטפת אותן בשפה פשוטה, תמיכה חמה, ותוצאות שאפשר למדוד.
+          </p>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-3 gap-4 mt-10 pt-8 border-t border-brand-sand/20">
+            <div>
+              <p class="text-3xl font-heading font-700 text-brand-cream">∞</p>
+              <p class="text-xs font-body text-brand-sand/70 mt-1">טעויות אנושיות שנחסכו</p>
+            </div>
+            <div>
+              <p class="text-3xl font-heading font-700 text-brand-cream">3×</p>
+              <p class="text-xs font-body text-brand-sand/70 mt-1">מהר יותר מפיתוח רגיל</p>
+            </div>
+            <div>
+              <p class="text-3xl font-heading font-700 text-brand-cream">100%</p>
+              <p class="text-xs font-body text-brand-sand/70 mt-1">שקיפות מלאה בתהליך</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       FEATURES SECTION
+  ═══════════════════════════════════════ -->
+  <section id="features" class="py-24 px-6">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Section header -->
+      <div class="text-center mb-16">
+        <p class="text-brand-burgundy text-sm font-heading font-600 mb-3 tracking-widest uppercase">
+          למה אוטונומי
+        </p>
+        <h2 class="text-3xl md:text-4xl font-heading font-700 text-brand-espresso leading-snug">
+          שלושה דברים שמשנים את<br class="hidden md:block"/>אופן העבודה שלכם.
+        </h2>
+      </div>
+
+      <!-- Feature Cards -->
+      <div class="grid md:grid-cols-3 gap-6">
+
+        <!-- Card 1: Time Saving -->
+        <div class="feature-card bg-brand-sand/30 border border-brand-sand rounded-2xl p-8 relative overflow-hidden noise">
+          <div class="w-14 h-14 bg-brand-cream border border-brand-sand rounded-xl flex items-center justify-center mb-6 text-2xl shadow-sm">
+            ⏱️
+          </div>
+          <h3 class="text-xl font-heading font-700 text-brand-espresso mb-3">חוסכת שעות בשבוע</h3>
+          <p class="font-body text-brand-espresso/70 leading-relaxed text-sm">
+            המשימות שלוקחות לכם שעות — קורות תוך שניות. ניהול לידים, דוחות, עדכונים, תיאומים — הכל רץ לבד.
+          </p>
+          <div class="mt-6 pt-5 border-t border-brand-sand">
+            <p class="text-xs font-body text-brand-espresso/50 italic">
+              "מה שעשיתי ידנית 3 שעות בשבוע — עכשיו קורה אוטומטית."
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 2: Zero Errors (featured) -->
+        <div class="feature-card bg-brand-burgundy border border-brand-burgundy-dark rounded-2xl p-8 relative overflow-hidden noise shadow-xl">
+          <!-- Popular tag -->
+          <div class="absolute top-5 left-5 bg-brand-cream/20 text-brand-cream text-xs font-heading font-600 px-3 py-1 rounded-full">
+            הכי פופולרי
+          </div>
+          <div class="w-14 h-14 bg-brand-cream/15 rounded-xl flex items-center justify-center mb-6 text-2xl">
+            ✅
+          </div>
+          <h3 class="text-xl font-heading font-700 text-brand-cream mb-3">אפס טעויות אנושיות</h3>
+          <p class="font-body text-brand-cream/80 leading-relaxed text-sm">
+            מערכת שלא עייפה, לא שוכחת, ולא טועה. כל פעולה מבוצעת בדיוק כמו שהגדרתם — תמיד, בכל פעם.
+          </p>
+          <div class="mt-6 pt-5 border-t border-brand-cream/20">
+            <p class="text-xs font-body text-brand-cream/60 italic">
+              "מאז שהתקנו — אין יותר טעויות בחשבוניות."
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 3: Lightning Speed -->
+        <div class="feature-card bg-brand-sand/30 border border-brand-sand rounded-2xl p-8 relative overflow-hidden noise">
+          <div class="w-14 h-14 bg-brand-cream border border-brand-sand rounded-xl flex items-center justify-center mb-6 text-2xl shadow-sm">
+            ⚡
+          </div>
+          <h3 class="text-xl font-heading font-700 text-brand-espresso mb-3">מהירות ברק</h3>
+          <p class="font-body text-brand-espresso/70 leading-relaxed text-sm">
+            בניית מערכת אוטומציה מורכבת שפעם לקחה חודשים — עכשיו לוקחת ימים. עם Claude Code, הקצב הוא אחר לגמרי.
+          </p>
+          <div class="mt-6 pt-5 border-t border-brand-sand">
+            <p class="text-xs font-body text-brand-espresso/50 italic">
+              "תוך שבוע — כל תהליך הקבלה לעבודה שלנו רץ לבד."
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Process row -->
+      <div class="mt-16 bg-brand-sand/20 border border-brand-sand rounded-2xl p-8">
+        <h3 class="text-center text-lg font-heading font-700 text-brand-espresso mb-8">איך זה עובד</h3>
+        <div class="grid md:grid-cols-4 gap-4 text-center">
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-espresso text-brand-cream flex items-center justify-center font-heading font-700">1</div>
+            <p class="text-sm font-body text-brand-espresso/80">שיחת היכרות<br/>חינמית</p>
+          </div>
+          <!-- Arrow -->
+          <div class="hidden md:flex items-center justify-center text-brand-sand text-2xl mt-0 pt-5">←</div>
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-espresso text-brand-cream flex items-center justify-center font-heading font-700">2</div>
+            <p class="text-sm font-body text-brand-espresso/80">מיפוי תהליכים<br/>ובניית פתרון</p>
+          </div>
+          <!-- Arrow -->
+          <div class="hidden md:flex items-center justify-center text-brand-sand text-2xl mt-0 pt-5">←</div>
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-burgundy text-brand-cream flex items-center justify-center font-heading font-700">3</div>
+            <p class="text-sm font-body text-brand-espresso/80">האוטומציה עובדת.<br/><strong class="font-600">אתם נושמים.</strong></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       CTA / CONTACT SECTION
+  ═══════════════════════════════════════ -->
+  <section id="contact" class="py-24 px-6">
+    <div class="max-w-2xl mx-auto text-center">
+
+      <!-- Decorative element -->
+      <div class="w-12 h-12 bg-brand-sand border border-brand-sand rounded-xl flex items-center justify-center mx-auto mb-8 text-xl shadow-sm">
+        💬
+      </div>
+
+      <h2 class="text-3xl md:text-4xl font-heading font-700 text-brand-espresso leading-snug mb-5">
+        מוכנים לחסוך את השעות האלה?
+      </h2>
+      <p class="font-body text-brand-espresso/70 leading-relaxed mb-10 text-lg">
+        שיחה של 20 דקות — ויוצאים עם תמונה ברורה מה אפשר לייעל אצלכם.<br/>
+        ללא עלות. ללא התחייבות.
+      </p>
+
+      <!-- WhatsApp CTA -->
+      <a href="https://wa.me/972500000000?text=היי+נועם%2C+אני+מעוניין+לשמוע+עוד+על+אוטונומי"
+         target="_blank" rel="noopener"
+         class="btn-primary inline-flex items-center gap-3 text-lg px-10 py-4 rounded-2xl shadow-lg">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        שלחו הודעה עכשיו
+      </a>
+
+      <!-- Trust signals -->
+      <div class="flex items-center justify-center gap-6 mt-8 text-xs font-body text-brand-espresso/40">
+        <span>✓ תגובה תוך שעה</span>
+        <span>·</span>
+        <span>✓ עברית בלבד</span>
+        <span>·</span>
+        <span>✓ בלי ז'רגון</span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════ -->
+  <footer class="border-t border-brand-sand py-8 px-6">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm font-body text-brand-espresso/40">
+      <p>© 2024 אוטונומי — כל הזכויות שמורות לנעמי.</p>
+      <p>נבנה עם ❤️ ו-Claude Code</p>
+    </div>
+  </footer>
+
+</body>
+</html>
